@@ -24,7 +24,13 @@ import { connectMetaMask, ENV_CHAIN_ID } from '../services/web3';
 
 interface NavGroup {
   title?: string;
-  items: Array<{ to: string; label: string; icon: React.ReactNode; roles?: string[] }>;
+  items: Array<{
+    to: string;
+    label: string;
+    icon: React.ReactNode;
+    roles?: string[];
+    public?: boolean;
+  }>;
 }
 
 const RESEARCH_NAV_ITEMS: NavGroup['items'] = [
@@ -59,6 +65,7 @@ export const DashboardLayout: React.FC = () => {
           to: '/history/processing',
           label: 'Processing History',
           icon: <Activity className="w-4 h-4" />,
+          roles: ['ADMIN', 'ISSUER'],
         },
       ],
     },
@@ -69,6 +76,7 @@ export const DashboardLayout: React.FC = () => {
           to: '/verify',
           label: 'Verify Certificate',
           icon: <FileCheck2 className="w-4 h-4" />,
+          public: true,
         },
         {
           to: '/history/verification',
@@ -104,9 +112,10 @@ export const DashboardLayout: React.FC = () => {
     return (
       <nav className="flex-1 px-3 py-4 space-y-5 overflow-y-auto">
         {groups.map((group, idx) => {
-          const visibleItems = group.items.filter(
-            (item) => !item.roles || (user && item.roles.includes(user.role))
-          );
+          const visibleItems = group.items.filter((item) => {
+            if (!user) return Boolean(item.public);
+            return !item.roles || item.roles.includes(user.role);
+          });
           if (visibleItems.length === 0) return null;
 
           return (
@@ -163,6 +172,7 @@ export const DashboardLayout: React.FC = () => {
                 </span>
                 <button
                   onClick={() => {
+                    setWalletAddress(null);
                     logout();
                     navigate('/login');
                   }}
@@ -205,27 +215,35 @@ export const DashboardLayout: React.FC = () => {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Clean Top Navbar with Horizontal Research Explorer Links */}
-        <header className="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
+        {/* Distinct Navy Top Navbar with Centered Horizontal Research Explorer Links */}
+        <header className="h-16 bg-navy-800 border-b border-navy-700 text-white px-4 lg:px-6 flex items-center justify-between gap-2 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:gap-4 sticky top-0 z-20 shadow-sm">
           <div className="flex items-center gap-2 min-w-0">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100"
+              className="lg:hidden p-2 rounded-lg border border-navy-700 text-navy-100 hover:bg-navy-700 hover:text-white"
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            {user ? (
-              <nav className="hidden lg:flex items-center gap-1">
+            {!user && (
+              <span className="text-sm font-semibold text-white whitespace-nowrap">
+                Certificate Verification
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center justify-center min-w-0">
+            {user && (
+              <nav className="hidden lg:flex items-center justify-center gap-1.5 xl:gap-4 2xl:gap-7">
                 {RESEARCH_NAV_ITEMS.map((item) => (
                   <NavLink
                     key={item.to}
                     to={item.to}
                     className={({ isActive }) =>
-                      `inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                      `inline-flex items-center justify-center px-1.5 xl:px-2.5 2xl:px-3 py-2 rounded-lg text-[13px] xl:text-sm font-medium transition-colors whitespace-nowrap ${
                         isActive
-                          ? 'bg-blue-50 text-blue-700 font-semibold'
-                          : 'text-slate-600 hover:text-navy-900 hover:bg-slate-100'
+                          ? 'bg-blue-600 text-white font-semibold shadow-sm'
+                          : 'text-navy-100 hover:text-white hover:bg-navy-700'
                       }`
                     }
                   >
@@ -233,14 +251,12 @@ export const DashboardLayout: React.FC = () => {
                   </NavLink>
                 ))}
               </nav>
-            ) : (
-              <span className="text-sm font-semibold text-navy-900">Certificate Verification</span>
             )}
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center justify-end gap-3 shrink-0">
             {walletAddress ? (
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-mono">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-mono">
                 <CheckCircle2 className="w-3.5 h-3.5" />
                 <span>
                   {walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}
@@ -249,7 +265,7 @@ export const DashboardLayout: React.FC = () => {
             ) : (
               <button
                 onClick={handleConnectWallet}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition whitespace-nowrap"
               >
                 <Wallet className="w-3.5 h-3.5" />
                 <span>Connect MetaMask</span>

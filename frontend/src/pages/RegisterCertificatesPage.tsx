@@ -78,7 +78,7 @@ export const RegisterCertificatesPage: React.FC = () => {
   const folderInputRef = useRef<HTMLInputElement>(null);
   const filesInputRef = useRef<HTMLInputElement>(null);
   const csvInputRef = useRef<HTMLInputElement>(null);
-  const consoleEndRef = useRef<HTMLDivElement>(null);
+  const consoleBodyRef = useRef<HTMLDivElement>(null);
 
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [folderName, setFolderName] = useState<string>('');
@@ -148,8 +148,11 @@ export const RegisterCertificatesPage: React.FC = () => {
   }, [job?.id, loadJob]);
 
   useEffect(() => {
-    if (autoScroll && consoleEndRef.current) {
-      consoleEndRef.current.scrollIntoView({ behavior: 'smooth' });
+    if (autoScroll && consoleBodyRef.current) {
+      consoleBodyRef.current.scrollTo({
+        top: consoleBodyRef.current.scrollHeight,
+        behavior: 'smooth',
+      });
     }
   }, [events, autoScroll]);
 
@@ -744,14 +747,14 @@ export const RegisterCertificatesPage: React.FC = () => {
                   key={reg.batchId}
                   className="bg-white rounded-xl border border-amber-200 p-4 flex flex-wrap items-center justify-between gap-4"
                 >
-                  <div className="space-y-1 text-xs">
+                  <div className="space-y-1 text-xs min-w-0 flex-1">
                     <div className="font-bold text-navy-900">
                       Phase A · Register Batch #{reg.batchNumber} ({reg.certificateCount} certificates)
                     </div>
-                    <div className="font-mono text-slate-600">
+                    <div className="font-mono text-slate-600 break-all">
                       Merkle Root: {reg.merkleRoot}
                     </div>
-                    <div className="font-mono text-slate-600">
+                    <div className="font-mono text-slate-600 break-all">
                       PHDAG Node: {reg.phdagNodeHash} (Parents: {reg.parentHashes.length || 'GENESIS'})
                     </div>
                   </div>
@@ -780,11 +783,11 @@ export const RegisterCertificatesPage: React.FC = () => {
                   key={fin.batchId}
                   className="bg-white rounded-xl border border-amber-200 p-4 flex flex-wrap items-center justify-between gap-4"
                 >
-                  <div className="space-y-1 text-xs">
+                  <div className="space-y-1 text-xs min-w-0 flex-1">
                     <div className="font-bold text-navy-900">
                       Phase B · Anchor Final QR-Embedded PDFs for Batch #{fin.batchNumber}
                     </div>
-                    <div className="font-mono text-slate-600">
+                    <div className="font-mono text-slate-600 break-all">
                       Processed Document Merkle Root: {fin.processedMerkleRoot}
                     </div>
                   </div>
@@ -811,10 +814,10 @@ export const RegisterCertificatesPage: React.FC = () => {
           )}
 
           {/* Pipeline Stages + Live Activity Console */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
             {/* Pipeline Checklist */}
-            <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-              <div className="flex items-center justify-between mb-4">
+            <div className="lg:col-span-5 lg:h-[660px] bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+              <div className="flex items-center justify-between mb-3 shrink-0">
                 <h3 className="text-sm font-semibold text-navy-900">Processing Pipeline Stages</h3>
                 <button
                   onClick={() => loadJob(job.id)}
@@ -823,16 +826,16 @@ export const RegisterCertificatesPage: React.FC = () => {
                   <RefreshCw className="w-3.5 h-3.5" /> Refresh
                 </button>
               </div>
-              <div className="space-y-2">
+              <div className="flex-1 min-h-0 overflow-y-auto space-y-1.5 pr-1">
                 {PIPELINE_STAGES.map((stage) => {
                   const timing = job.stageTimings?.[stage.key];
                   const st = timing?.status || 'PENDING';
                   return (
                     <div
                       key={stage.key}
-                      className="flex items-center justify-between px-3 py-2 rounded-lg bg-slate-50 border border-slate-100 text-xs"
+                      className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-100 text-xs"
                     >
-                      <div className="flex items-center gap-2.5">
+                      <div className="flex items-center gap-2 min-w-0">
                         {st === 'COMPLETED' ? (
                           <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                         ) : st === 'FAILED' ? (
@@ -844,17 +847,16 @@ export const RegisterCertificatesPage: React.FC = () => {
                         ) : (
                           <Clock className="w-4 h-4 text-slate-400 shrink-0" />
                         )}
-                        <div>
-                          <div className="font-medium text-navy-900">{stage.label}</div>
-                          {timing?.completedAt && (
-                            <div className="text-[10px] text-slate-500">
-                              {new Date(timing.completedAt).toLocaleTimeString()} ·{' '}
-                              {timing.durationMs ?? 0} ms
-                            </div>
-                          )}
-                        </div>
+                        <span className="font-medium text-navy-900 truncate">{stage.label}</span>
                       </div>
-                      <StatusBadge status={st} />
+                      <div className="flex items-center gap-2 shrink-0">
+                        {timing?.completedAt && (
+                          <span className="hidden xl:inline text-[10px] text-slate-400 tabular-nums">
+                            {timing.durationMs ?? 0} ms
+                          </span>
+                        )}
+                        <StatusBadge status={st} />
+                      </div>
                     </div>
                   );
                 })}
@@ -862,10 +864,10 @@ export const RegisterCertificatesPage: React.FC = () => {
             </div>
 
             {/* Live Processing Logs Console */}
-            <div className="lg:col-span-7 bg-navy-950 text-slate-100 rounded-2xl border border-navy-800 shadow-sm flex flex-col overflow-hidden">
-              <div className="px-4 py-3 border-b border-navy-800 flex flex-wrap items-center justify-between gap-2 bg-navy-900">
+            <div className="lg:col-span-7 h-[480px] lg:h-[660px] bg-navy-950 text-slate-100 rounded-2xl border border-navy-800 shadow-sm flex flex-col overflow-hidden">
+              <div className="px-4 py-3 border-b border-navy-800 flex flex-wrap items-center justify-between gap-2 bg-navy-900 shrink-0">
                 <span className="text-xs font-semibold tracking-wide uppercase text-blue-300">
-                  Live Backend Activity Console ({filteredEvents.length} events)
+                  Activity Log ({filteredEvents.length})
                 </span>
                 <div className="flex flex-wrap items-center gap-2">
                   <select
@@ -884,12 +886,12 @@ export const RegisterCertificatesPage: React.FC = () => {
                     type="text"
                     value={certFilter}
                     onChange={(e) => setCertFilter(e.target.value)}
-                    placeholder="Filter cert/message..."
-                    className="bg-navy-800 text-xs text-slate-200 border border-navy-700 rounded px-2 py-1 w-36"
+                    placeholder="Filter log..."
+                    className="bg-navy-800 text-xs text-slate-200 border border-navy-700 rounded px-2 py-1 w-32"
                   />
                   <button
                     onClick={() => setAutoScroll((v) => !v)}
-                    className="inline-flex items-center gap-1 px-2 py-1 rounded bg-navy-800 hover:bg-navy-700 text-xs"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-navy-800 hover:bg-navy-700 text-xs"
                   >
                     {autoScroll ? (
                       <>
@@ -904,7 +906,10 @@ export const RegisterCertificatesPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex-1 p-4 font-mono text-xs space-y-1.5 max-h-[520px] overflow-y-auto">
+              <div
+                ref={consoleBodyRef}
+                className="flex-1 min-h-0 p-4 font-mono text-xs space-y-1.5 overflow-y-auto overflow-x-hidden"
+              >
                 {filteredEvents.length === 0 ? (
                   <div className="text-slate-400">Waiting for processing events...</div>
                 ) : (
@@ -912,15 +917,15 @@ export const RegisterCertificatesPage: React.FC = () => {
                     const expanded = Boolean(expandedEventIds[ev.id]);
                     const hasDetails = ev.details && Object.keys(ev.details).length > 0;
                     return (
-                      <div key={ev.id} className="border-b border-navy-900/80 pb-1">
+                      <div key={ev.id} className="border-b border-navy-900/80 pb-1.5">
                         <div
                           onClick={() =>
                             hasDetails &&
                             setExpandedEventIds((p) => ({ ...p, [ev.id]: !p[ev.id] }))
                           }
-                          className={`flex items-start gap-2 ${hasDetails ? 'cursor-pointer hover:bg-navy-900/50 rounded px-1' : ''}`}
+                          className={`flex items-start gap-2 min-w-0 ${hasDetails ? 'cursor-pointer hover:bg-navy-900/50 rounded px-1' : ''}`}
                         >
-                          <span className="text-slate-500 shrink-0">
+                          <span className="text-slate-500 shrink-0 tabular-nums">
                             [{new Date(ev.timestamp).toLocaleTimeString()}]
                           </span>
                           <span
@@ -934,7 +939,9 @@ export const RegisterCertificatesPage: React.FC = () => {
                           >
                             {ev.stage}
                           </span>
-                          <span className="text-slate-200 flex-1">{ev.message}</span>
+                          <span className="text-slate-200 min-w-0 flex-1 [overflow-wrap:anywhere]">
+                            {ev.message}
+                          </span>
                           {hasDetails &&
                             (expanded ? (
                               <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
@@ -943,7 +950,7 @@ export const RegisterCertificatesPage: React.FC = () => {
                             ))}
                         </div>
                         {expanded && hasDetails && (
-                          <pre className="mt-1 ml-6 p-2 rounded bg-navy-900 text-[11px] text-blue-200 overflow-x-auto">
+                          <pre className="mt-1 ml-6 p-2 rounded bg-navy-900 text-[11px] text-blue-200 whitespace-pre-wrap break-all">
                             {JSON.stringify(ev.details, null, 2)}
                           </pre>
                         )}
@@ -951,7 +958,6 @@ export const RegisterCertificatesPage: React.FC = () => {
                     );
                   })
                 )}
-                <div ref={consoleEndRef} />
               </div>
             </div>
           </div>

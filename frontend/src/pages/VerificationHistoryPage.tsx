@@ -37,7 +37,7 @@ export const VerificationHistoryPage: React.FC = () => {
       <div>
         <h1 className="text-2xl font-bold text-navy-900">Verification History</h1>
         <p className="text-sm text-slate-600">
-          Audit log of every PDF certificate verification check performed across the platform.
+          Your personal log of PDF certificate verification checks performed from this account.
         </p>
       </div>
 

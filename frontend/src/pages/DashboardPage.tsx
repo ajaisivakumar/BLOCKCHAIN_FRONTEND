@@ -44,46 +44,74 @@ interface DashboardStatsResponse {
 
 export const DashboardPage: React.FC = () => {
   const { user } = useAuth();
+  const isIssuerOrAdmin = user?.role === 'ISSUER' || user?.role === 'ADMIN';
   const [data, setData] = useState<DashboardStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [activityTab, setActivityTab] = useState<'processing' | 'verification'>('processing');
+  const [activityTab, setActivityTab] = useState<'processing' | 'verification'>(
+    user?.role === 'VERIFIER' ? 'verification' : 'processing'
+  );
+
+  useEffect(() => {
+    setActivityTab(user?.role === 'VERIFIER' ? 'verification' : 'processing');
+  }, [user?.role]);
 
   useEffect(() => {
     apiRequest<DashboardStatsResponse>('/api/dashboard/stats')
       .then(setData)
       .catch((err) => setError((err as Error).message))
       .finally(() => setLoading(false));
-  }, []);
+  }, [user?.id]);
 
   const stats = data?.stats;
 
-  const summaryItems = [
-    {
-      label: 'Certificates',
-      value: stats?.totalCertificates ?? 0,
-      meta: `${stats?.completedCertificates ?? 0} completed · ${stats?.totalJobs ?? 0} jobs`,
-      icon: <Award className="w-4 h-4 text-blue-600" />,
-    },
-    {
-      label: 'Anchored Batches',
-      value: stats?.totalBatches ?? 0,
-      meta: `${stats?.confirmedBatches ?? 0} confirmed · ${stats?.totalTransactions ?? 0} txs`,
-      icon: <Layers className="w-4 h-4 text-indigo-600" />,
-    },
-    {
-      label: 'Verifications',
-      value: stats?.totalVerifications ?? 0,
-      meta: `${stats?.validVerifications ?? 0} valid checks`,
-      icon: <CheckCircle2 className="w-4 h-4 text-emerald-600" />,
-    },
-    {
-      label: 'Revoked',
-      value: stats?.revokedCertificates ?? 0,
-      meta: 'On-chain status',
-      icon: <ShieldAlert className="w-4 h-4 text-red-600" />,
-    },
-  ];
+  const summaryItems = isIssuerOrAdmin
+    ? [
+        {
+          label: 'Certificates',
+          value: stats?.totalCertificates ?? 0,
+          meta: `${stats?.completedCertificates ?? 0} completed · ${stats?.totalJobs ?? 0} jobs`,
+          icon: <Award className="w-4 h-4 text-blue-600" />,
+        },
+        {
+          label: 'Anchored Batches',
+          value: stats?.totalBatches ?? 0,
+          meta: `${stats?.confirmedBatches ?? 0} confirmed · ${stats?.totalTransactions ?? 0} txs`,
+          icon: <Layers className="w-4 h-4 text-indigo-600" />,
+        },
+        {
+          label: 'Verifications',
+          value: stats?.totalVerifications ?? 0,
+          meta: `${stats?.validVerifications ?? 0} valid checks`,
+          icon: <CheckCircle2 className="w-4 h-4 text-emerald-600" />,
+        },
+        {
+          label: 'Revoked',
+          value: stats?.revokedCertificates ?? 0,
+          meta: 'On-chain status',
+          icon: <ShieldAlert className="w-4 h-4 text-red-600" />,
+        },
+      ]
+    : [
+        {
+          label: 'My Verifications',
+          value: stats?.totalVerifications ?? 0,
+          meta: 'Performed by your account',
+          icon: <FileCheck2 className="w-4 h-4 text-blue-600" />,
+        },
+        {
+          label: 'Valid Certificates',
+          value: stats?.validVerifications ?? 0,
+          meta: 'Verified authentic',
+          icon: <CheckCircle2 className="w-4 h-4 text-emerald-600" />,
+        },
+        {
+          label: 'Flagged / Invalid',
+          value: Math.max(0, (stats?.totalVerifications ?? 0) - (stats?.validVerifications ?? 0)),
+          meta: 'Tampered, revoked, or unregistered',
+          icon: <ShieldAlert className="w-4 h-4 text-red-600" />,
+        },
+      ];
 
   return (
     <div className="space-y-6 w-full">
@@ -137,7 +165,11 @@ export const DashboardPage: React.FC = () => {
       )}
 
       {/* Clean Single-Row Overview Metrics */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div
+        className={`grid gap-4 ${
+          isIssuerOrAdmin ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 sm:grid-cols-3'
+        }`}
+      >
         {summaryItems.map((item) => (
           <div
             key={item.label}
@@ -156,7 +188,7 @@ export const DashboardPage: React.FC = () => {
       </div>
 
       {/* Empty State if zero certificates */}
-      {!loading && stats && stats.totalCertificates === 0 && (
+      {isIssuerOrAdmin && !loading && stats && stats.totalCertificates === 0 && (
         <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
           <h3 className="text-base font-semibold text-navy-900">No Certificates Registered Yet</h3>
           <p className="text-sm text-slate-500 mt-1 max-w-lg mx-auto">
@@ -168,40 +200,50 @@ export const DashboardPage: React.FC = () => {
       {/* Single Clean Tabbed Activity Card */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
-            <button
-              type="button"
-              onClick={() => setActivityTab('processing')}
-              className={`px-3 py-1.5 rounded-md transition ${
-                activityTab === 'processing'
-                  ? 'bg-white text-navy-900 shadow-sm'
-                  : 'text-slate-600 hover:text-navy-900'
-              }`}
-            >
-              Recent Processing ({data?.recentJobs.length ?? 0})
-            </button>
-            <button
-              type="button"
-              onClick={() => setActivityTab('verification')}
-              className={`px-3 py-1.5 rounded-md transition ${
-                activityTab === 'verification'
-                  ? 'bg-white text-navy-900 shadow-sm'
-                  : 'text-slate-600 hover:text-navy-900'
-              }`}
-            >
-              Recent Verifications ({data?.recentVerifications.length ?? 0})
-            </button>
-          </div>
+          {isIssuerOrAdmin ? (
+            <div className="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
+              <button
+                type="button"
+                onClick={() => setActivityTab('processing')}
+                className={`px-3 py-1.5 rounded-md transition ${
+                  activityTab === 'processing'
+                    ? 'bg-white text-navy-900 shadow-sm'
+                    : 'text-slate-600 hover:text-navy-900'
+                }`}
+              >
+                Recent Processing ({data?.recentJobs.length ?? 0})
+              </button>
+              <button
+                type="button"
+                onClick={() => setActivityTab('verification')}
+                className={`px-3 py-1.5 rounded-md transition ${
+                  activityTab === 'verification'
+                    ? 'bg-white text-navy-900 shadow-sm'
+                    : 'text-slate-600 hover:text-navy-900'
+                }`}
+              >
+                Recent Verifications ({data?.recentVerifications.length ?? 0})
+              </button>
+            </div>
+          ) : (
+            <div className="text-sm font-semibold text-navy-900">
+              My Recent Verifications ({data?.recentVerifications.length ?? 0})
+            </div>
+          )}
 
           <Link
-            to={activityTab === 'processing' ? '/history/processing' : '/history/verification'}
+            to={
+              isIssuerOrAdmin && activityTab === 'processing'
+                ? '/history/processing'
+                : '/history/verification'
+            }
             className="text-xs font-medium text-blue-600 hover:underline"
           >
             View full history &rarr;
           </Link>
         </div>
 
-        {activityTab === 'processing' ? (
+        {isIssuerOrAdmin && activityTab === 'processing' ? (
           data && data.recentJobs.length > 0 ? (
             <div className="divide-y divide-slate-100">
               {data.recentJobs.map((job) => (
