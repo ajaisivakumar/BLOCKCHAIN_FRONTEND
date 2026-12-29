@@ -297,13 +297,7 @@ export const MerkleTreeExplorerPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-navy-900">Merkle Tree Explorer</h1>
-          <p className="text-sm text-slate-600">
-            Click any intermediate node to expand/collapse branches, or select a certificate to
-            highlight and verify its exact Merkle Proof path.
-          </p>
-        </div>
+        <h1 className="text-2xl font-bold text-navy-900">Merkle Tree Explorer</h1>
 
         <select
           value={selectedBatchId}

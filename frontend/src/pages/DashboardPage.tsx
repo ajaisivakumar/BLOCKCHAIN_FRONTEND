@@ -95,15 +95,12 @@ export const DashboardPage: React.FC = () => {
             className="group bg-navy-900 hover:bg-navy-800 text-white rounded-2xl p-6 flex items-center justify-between transition shadow-sm"
           >
             <div>
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-300 mb-1">
-                Bulk Issuance
-              </div>
               <h2 className="text-xl font-bold flex items-center gap-2">
                 Register Certificates
                 <ArrowRight className="w-4 h-4 opacity-70 group-hover:translate-x-1 transition-transform" />
               </h2>
               <p className="text-sm text-navy-200 mt-1">
-                Upload PDF certificates, anchor adaptive Merkle &amp; PHDAG batches, and archive to Drive.
+                Upload PDF certificates and anchor batches on Ethereum.
               </p>
             </div>
             <div className="p-3.5 rounded-xl bg-blue-600 group-hover:scale-105 transition shrink-0 ml-4">
@@ -119,15 +116,12 @@ export const DashboardPage: React.FC = () => {
           }`}
         >
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 mb-1">
-              Public &amp; Employer Check
-            </div>
             <h2 className="text-xl font-bold text-navy-900 flex items-center gap-2">
               Verify Certificate
               <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" />
             </h2>
             <p className="text-sm text-slate-600 mt-1">
-              Validate PDF integrity, QR code, Merkle Proof, PHDAG lineage, and Ethereum revocation.
+              Check document integrity, Merkle proof, PHDAG, and revocation.
             </p>
           </div>
           <div className="p-3.5 rounded-xl bg-emerald-50 text-emerald-700 group-hover:scale-105 transition shrink-0 ml-4">

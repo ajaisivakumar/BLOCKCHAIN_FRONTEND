@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -78,21 +78,9 @@ export const VerifyCertificatePage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-navy-900">Verify Certificate</h1>
-          <p className="text-sm text-slate-600">
-            Cryptographically validate QR authenticity, final PDF SHA-256 integrity, Merkle proof,
-            PHDAG lineage, and Ethereum revocation status.
-          </p>
-        </div>
-        <Link
-          to="/dashboard"
-          className="text-xs font-medium text-navy-700 hover:underline"
-        >
-          &larr; Back to Dashboard
-        </Link>
+        <h1 className="text-2xl font-bold text-navy-900">Verify Certificate</h1>
       </div>
 
       {/* Direct QR Scan Info Banner */}

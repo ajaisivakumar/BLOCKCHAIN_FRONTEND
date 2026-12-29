@@ -168,13 +168,7 @@ export const PhdagExplorerPage: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-navy-900">PHDAG Network Explorer</h1>
-          <p className="text-sm text-slate-600">
-            Parent-Hash Directed Acyclic Graph linking successive certificate batches to maintain an
-            immutable, blockchain-verifiable registration history.
-          </p>
-        </div>
+        <h1 className="text-2xl font-bold text-navy-900">PHDAG Network Explorer</h1>
         <button
           onClick={handleValidateHistory}
           disabled={validating || nodes.length === 0}

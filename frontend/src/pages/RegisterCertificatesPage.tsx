@@ -362,13 +362,7 @@ export const RegisterCertificatesPage: React.FC = () => {
     <div className={`w-full flex flex-col ${!job ? 'min-h-[calc(100vh-7.5rem)] justify-between gap-6' : 'space-y-6'}`}>
       <div className="space-y-5 flex-1 flex flex-col">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-navy-900">Register Certificates</h1>
-          <p className="text-sm text-slate-600">
-            Select a certificate folder, validate PDFs &amp; metadata, and execute the Adaptive
-            Merkle + PHDAG Ethereum anchoring pipeline.
-          </p>
-        </div>
+        <h1 className="text-2xl font-bold text-navy-900">Register Certificates</h1>
         {job && (
           <button
             onClick={() => {
@@ -407,11 +401,10 @@ export const RegisterCertificatesPage: React.FC = () => {
               <FolderOpen className="w-12 h-12" />
             </div>
             <h2 className="text-lg font-semibold text-navy-900">
-              Select Certificate Folder or Drag &amp; Drop PDFs
+              Drop Certificate Folder or PDFs
             </h2>
-            <p className="text-sm text-slate-500 mt-1.5 max-w-xl">
-              Upload an entire folder of PDF certificates (plus an optional metadata CSV).
-              Nothing runs automatically until you click <strong>Start Processing</strong>.
+            <p className="text-xs text-slate-500 mt-1">
+              PDFs and optional metadata CSV. Processing begins only when you click Start Processing.
             </p>
 
             <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -465,33 +458,6 @@ export const RegisterCertificatesPage: React.FC = () => {
               onChange={(e) => setCsvFile(e.target.files?.[0] ?? null)}
             />
           </div>
-
-          {selectedFiles.length === 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="text-xs font-semibold text-navy-900">1. Validate &amp; Hash</div>
-                <p className="text-xs text-slate-500 mt-1">
-                  Checks PDF integrity, blocks duplicates, and generates SHA-256 fingerprints.
-                </p>
-              </div>
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="text-xs font-semibold text-navy-900">
-                  2. Adaptive Batch + Merkle + PHDAG
-                </div>
-                <p className="text-xs text-slate-500 mt-1">
-                  Optimizes batch sizes, builds Merkle proofs, and anchors PHDAG lineage via MetaMask.
-                </p>
-              </div>
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
-                <div className="text-xs font-semibold text-navy-900">
-                  3. QR Embedding &amp; Google Drive
-                </div>
-                <p className="text-xs text-slate-500 mt-1">
-                  Embeds verification QRs, anchors processed hashes on-chain, and archives to Drive.
-                </p>
-              </div>
-            </div>
-          )}
 
           {selectedFiles.length > 0 && (
             <>
