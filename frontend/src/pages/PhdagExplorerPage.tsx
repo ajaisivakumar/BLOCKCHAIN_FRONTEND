@@ -239,6 +239,8 @@ export const PhdagExplorerPage: React.FC = () => {
               <ReactFlow
                 nodes={flowNodes}
                 edges={flowEdges}
+                nodesDraggable={false}
+                nodesConnectable={false}
                 onNodeClick={(_e, rfNode) => {
                   const found = nodes.find((x) => x.nodeHash === rfNode.id);
                   if (found) setSelectedNode(found);

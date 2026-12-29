@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import { BarChart3, Download, FlaskConical, Loader2, Play } from 'lucide-react';
 import { apiRequest, downloadAuthorizedFile } from '../services/api';
+import { FIXED_CHART_TOOLTIP_PROPS } from '../components/chartTooltipProps';
 
 interface ApproachMetric {
   approach: string;
@@ -300,7 +301,10 @@ export const PerformanceAnalysisPage: React.FC = () => {
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis dataKey="name" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip />
+                    <Tooltip
+                      {...FIXED_CHART_TOOLTIP_PROPS}
+                      cursor={{ fill: 'rgba(148, 163, 184, 0.14)' }}
+                    />
                     <Legend />
                     <Bar
                       dataKey="AvgGasPerCert"
@@ -323,7 +327,10 @@ export const PerformanceAnalysisPage: React.FC = () => {
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis dataKey="count" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip />
+                    <Tooltip
+                      {...FIXED_CHART_TOOLTIP_PROPS}
+                      cursor={{ stroke: '#94a3b8', strokeDasharray: '3 3' }}
+                    />
                     <Legend />
                     <Line
                       type="monotone"

@@ -349,6 +349,8 @@ export const MerkleTreeExplorerPage: React.FC = () => {
               <ReactFlow
                 nodes={flowNodes}
                 edges={flowEdges}
+                nodesDraggable={false}
+                nodesConnectable={false}
                 onNodeClick={handleToggleCollapse}
                 fitView
                 fitViewOptions={{ padding: 0.2 }}

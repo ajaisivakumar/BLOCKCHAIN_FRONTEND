@@ -12,6 +12,7 @@ import {
 } from 'recharts';
 import { Cpu, Sliders } from 'lucide-react';
 import { apiRequest } from '../services/api';
+import { FIXED_CHART_TOOLTIP_PROPS } from '../components/chartTooltipProps';
 import { BatchOptimizationResult, ProcessingJob } from '../types';
 
 export const AdaptiveBatchingPage: React.FC = () => {
@@ -318,7 +319,10 @@ export const AdaptiveBatchingPage: React.FC = () => {
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis dataKey="batch" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip />
+                    <Tooltip
+                      {...FIXED_CHART_TOOLTIP_PROPS}
+                      cursor={{ fill: 'rgba(148, 163, 184, 0.14)' }}
+                    />
                     <Legend />
                     <Bar dataKey="Fixed" fill="#94a3b8" radius={[4, 4, 0, 0]} />
                     <Bar dataKey="Adaptive" fill="#2563eb" radius={[4, 4, 0, 0]} />
@@ -337,7 +341,10 @@ export const AdaptiveBatchingPage: React.FC = () => {
                     <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
                     <XAxis dataKey="name" tick={{ fontSize: 10 }} />
                     <YAxis tick={{ fontSize: 11 }} />
-                    <Tooltip />
+                    <Tooltip
+                      {...FIXED_CHART_TOOLTIP_PROPS}
+                      cursor={{ fill: 'rgba(148, 163, 184, 0.14)' }}
+                    />
                     <Legend />
                     <Bar dataKey="GasK" name="Est. Gas (k)" fill="#1c3566" radius={[4, 4, 0, 0]} />
                     <Bar
