@@ -359,7 +359,8 @@ export const RegisterCertificatesPage: React.FC = () => {
   }, [events, stageFilter, certFilter]);
 
   return (
-    <div className="space-y-6">
+    <div className={`w-full flex flex-col ${!job ? 'min-h-[calc(100vh-7.5rem)] justify-between gap-6' : 'space-y-6'}`}>
+      <div className="space-y-5 flex-1 flex flex-col">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-navy-900">Register Certificates</h1>
@@ -391,29 +392,33 @@ export const RegisterCertificatesPage: React.FC = () => {
 
       {/* Folder Upload Interface */}
       {!job && (
-        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-6">
+        <div className="flex-1 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 lg:p-8 flex flex-col justify-between gap-6">
           <div
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
               handleFilesSelected(e.dataTransfer.files);
             }}
-            className="border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-8 text-center bg-slate-50/50 transition"
+            className={`border-2 border-dashed border-slate-300 hover:border-blue-500 rounded-xl p-8 lg:p-12 text-center bg-slate-50/60 transition flex flex-col items-center justify-center ${
+              selectedFiles.length === 0 ? 'flex-1 min-h-[340px]' : ''
+            }`}
           >
-            <FolderOpen className="w-10 h-10 text-navy-700 mx-auto mb-3" />
-            <h2 className="text-base font-semibold text-navy-900">
+            <div className="p-4 rounded-2xl bg-navy-50 text-navy-800 mb-4">
+              <FolderOpen className="w-12 h-12" />
+            </div>
+            <h2 className="text-lg font-semibold text-navy-900">
               Select Certificate Folder or Drag &amp; Drop PDFs
             </h2>
-            <p className="text-xs text-slate-500 mt-1">
-              Supports bulk folder selection (PDF certificates + optional metadata CSV). Processing
-              only begins after you click Start Processing.
+            <p className="text-sm text-slate-500 mt-1.5 max-w-xl">
+              Upload an entire folder of PDF certificates (plus an optional metadata CSV).
+              Nothing runs automatically until you click <strong>Start Processing</strong>.
             </p>
 
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
                 onClick={() => folderInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-sm font-medium"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-semibold shadow-sm"
               >
                 <FolderOpen className="w-4 h-4" />
                 Select Certificate Folder
@@ -421,7 +426,7 @@ export const RegisterCertificatesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => filesInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium"
               >
                 <Upload className="w-4 h-4" />
                 Multiple PDF Fallback
@@ -429,7 +434,7 @@ export const RegisterCertificatesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => csvInputRef.current?.click()}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-medium"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-sm font-medium"
               >
                 <FileSpreadsheet className="w-4 h-4" />
                 {csvFile ? `CSV: ${csvFile.name}` : 'Attach Metadata CSV (Optional)'}
@@ -460,6 +465,33 @@ export const RegisterCertificatesPage: React.FC = () => {
               onChange={(e) => setCsvFile(e.target.files?.[0] ?? null)}
             />
           </div>
+
+          {selectedFiles.length === 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="text-xs font-semibold text-navy-900">1. Validate &amp; Hash</div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Checks PDF integrity, blocks duplicates, and generates SHA-256 fingerprints.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="text-xs font-semibold text-navy-900">
+                  2. Adaptive Batch + Merkle + PHDAG
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Optimizes batch sizes, builds Merkle proofs, and anchors PHDAG lineage via MetaMask.
+                </p>
+              </div>
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div className="text-xs font-semibold text-navy-900">
+                  3. QR Embedding &amp; Google Drive
+                </div>
+                <p className="text-xs text-slate-500 mt-1">
+                  Embeds verification QRs, anchors processed hashes on-chain, and archives to Drive.
+                </p>
+              </div>
+            </div>
+          )}
 
           {selectedFiles.length > 0 && (
             <>
@@ -503,7 +535,7 @@ export const RegisterCertificatesPage: React.FC = () => {
                     Clear All
                   </button>
                 </div>
-                <div className="max-h-72 overflow-y-auto divide-y divide-slate-100">
+                <div className="flex-1 min-h-[240px] max-h-[420px] overflow-y-auto divide-y divide-slate-100">
                   {selectedFiles.map((file, idx) => {
                     const key = file.name.toLowerCase();
                     const meta = manualMeta[key] || {
@@ -1082,6 +1114,7 @@ export const RegisterCertificatesPage: React.FC = () => {
           )}
         </div>
       )}
+      </div>
     </div>
   );
 };

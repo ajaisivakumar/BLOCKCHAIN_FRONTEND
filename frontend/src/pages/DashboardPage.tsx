@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Activity,
+  ArrowRight,
   Award,
   CheckCircle2,
   FileCheck2,
   FilePlus2,
   Layers,
-  Link2,
   ShieldAlert,
 } from 'lucide-react';
 import { apiRequest } from '../services/api';
@@ -48,6 +47,7 @@ export const DashboardPage: React.FC = () => {
   const [data, setData] = useState<DashboardStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activityTab, setActivityTab] = useState<'processing' | 'verification'>('processing');
 
   useEffect(() => {
     apiRequest<DashboardStatsResponse>('/api/dashboard/stats')
@@ -58,86 +58,80 @@ export const DashboardPage: React.FC = () => {
 
   const stats = data?.stats;
 
-  const cards = [
+  const summaryItems = [
     {
-      label: 'Registered Certificates',
+      label: 'Certificates',
       value: stats?.totalCertificates ?? 0,
-      sub: `${stats?.completedCertificates ?? 0} completed & archived`,
-      icon: <Award className="w-5 h-5 text-blue-600" />,
+      meta: `${stats?.completedCertificates ?? 0} completed · ${stats?.totalJobs ?? 0} jobs`,
+      icon: <Award className="w-4 h-4 text-blue-600" />,
     },
     {
-      label: 'Registered Batches',
+      label: 'Anchored Batches',
       value: stats?.totalBatches ?? 0,
-      sub: `${stats?.confirmedBatches ?? 0} anchored on Ethereum`,
-      icon: <Layers className="w-5 h-5 text-indigo-600" />,
+      meta: `${stats?.confirmedBatches ?? 0} confirmed · ${stats?.totalTransactions ?? 0} txs`,
+      icon: <Layers className="w-4 h-4 text-indigo-600" />,
     },
     {
-      label: 'Verified Checks',
+      label: 'Verifications',
       value: stats?.totalVerifications ?? 0,
-      sub: `${stats?.validVerifications ?? 0} valid certificates`,
-      icon: <CheckCircle2 className="w-5 h-5 text-emerald-600" />,
+      meta: `${stats?.validVerifications ?? 0} valid checks`,
+      icon: <CheckCircle2 className="w-4 h-4 text-emerald-600" />,
     },
     {
-      label: 'Revoked Certificates',
+      label: 'Revoked',
       value: stats?.revokedCertificates ?? 0,
-      sub: 'On-chain revocation registry',
-      icon: <ShieldAlert className="w-5 h-5 text-red-600" />,
-    },
-    {
-      label: 'Blockchain Transactions',
-      value: stats?.totalTransactions ?? 0,
-      sub: 'Verified Ethereum receipts',
-      icon: <Link2 className="w-5 h-5 text-violet-600" />,
-    },
-    {
-      label: 'Processing Jobs',
-      value: stats?.totalJobs ?? 0,
-      sub: 'Bulk issuance pipelines',
-      icon: <Activity className="w-5 h-5 text-navy-700" />,
+      meta: 'On-chain status',
+      icon: <ShieldAlert className="w-4 h-4 text-red-600" />,
     },
   ];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 w-full">
       {/* Primary Prominent Actions */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
         {(user?.role === 'ISSUER' || user?.role === 'ADMIN') && (
           <Link
             to="/register"
             className="group bg-navy-900 hover:bg-navy-800 text-white rounded-2xl p-6 flex items-center justify-between transition shadow-sm"
           >
             <div>
-              <div className="text-xs font-semibold uppercase tracking-wider text-blue-300 mb-1">
-                Feature 1 · Bulk Issuance
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-blue-300 mb-1">
+                Bulk Issuance
               </div>
-              <h2 className="text-xl font-bold">Register Certificates</h2>
+              <h2 className="text-xl font-bold flex items-center gap-2">
+                Register Certificates
+                <ArrowRight className="w-4 h-4 opacity-70 group-hover:translate-x-1 transition-transform" />
+              </h2>
               <p className="text-sm text-navy-200 mt-1">
-                Upload a certificate folder, compute adaptive Merkle batches &amp; PHDAG links, anchor on Ethereum, and archive to Google Drive.
+                Upload PDF certificates, anchor adaptive Merkle &amp; PHDAG batches, and archive to Drive.
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-blue-600 group-hover:scale-105 transition shrink-0 ml-4">
-              <FilePlus2 className="w-7 h-7" />
+            <div className="p-3.5 rounded-xl bg-blue-600 group-hover:scale-105 transition shrink-0 ml-4">
+              <FilePlus2 className="w-6 h-6" />
             </div>
           </Link>
         )}
 
         <Link
           to="/verify"
-          className={`group bg-white hover:border-blue-400 border-2 border-slate-200 rounded-2xl p-6 flex items-center justify-between transition shadow-sm ${
+          className={`group bg-white hover:border-blue-400 border border-slate-200 rounded-2xl p-6 flex items-center justify-between transition shadow-sm ${
             user?.role === 'VERIFIER' ? 'md:col-span-2' : ''
           }`}
         >
           <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-emerald-600 mb-1">
-              Feature 2 · Employer &amp; Public Verification
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-600 mb-1">
+              Public &amp; Employer Check
             </div>
-            <h2 className="text-xl font-bold text-navy-900">Verify Certificate</h2>
+            <h2 className="text-xl font-bold text-navy-900 flex items-center gap-2">
+              Verify Certificate
+              <ArrowRight className="w-4 h-4 text-slate-400 group-hover:translate-x-1 transition-transform" />
+            </h2>
             <p className="text-sm text-slate-600 mt-1">
-              Upload a processed PDF certificate to verify QR authenticity, SHA-256 document hash, Merkle Proof, PHDAG lineage, and revocation status.
+              Validate PDF integrity, QR code, Merkle Proof, PHDAG lineage, and Ethereum revocation.
             </p>
           </div>
-          <div className="p-4 rounded-xl bg-emerald-50 text-emerald-700 group-hover:scale-105 transition shrink-0 ml-4">
-            <FileCheck2 className="w-7 h-7" />
+          <div className="p-3.5 rounded-xl bg-emerald-50 text-emerald-700 group-hover:scale-105 transition shrink-0 ml-4">
+            <FileCheck2 className="w-6 h-6" />
           </div>
         </Link>
       </div>
@@ -148,46 +142,73 @@ export const DashboardPage: React.FC = () => {
         </div>
       )}
 
-      {/* Database Statistics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {cards.map((c) => (
+      {/* Clean Single-Row Overview Metrics */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        {summaryItems.map((item) => (
           <div
-            key={c.label}
-            className="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex items-start justify-between"
+            key={item.label}
+            className="bg-white rounded-xl border border-slate-200 px-5 py-4 shadow-sm flex items-center justify-between"
           >
             <div>
-              <div className="text-xs font-medium text-slate-500">{c.label}</div>
-              <div className="text-3xl font-bold text-navy-900 mt-1">
-                {loading ? '—' : c.value.toLocaleString()}
+              <div className="text-xs font-medium text-slate-500">{item.label}</div>
+              <div className="text-2xl font-bold text-navy-900 mt-0.5">
+                {loading ? '—' : item.value.toLocaleString()}
               </div>
-              <div className="text-xs text-slate-500 mt-1">{c.sub}</div>
+              <div className="text-[11px] text-slate-500 mt-0.5">{item.meta}</div>
             </div>
-            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100">{c.icon}</div>
+            <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-100">{item.icon}</div>
           </div>
         ))}
       </div>
 
-      {/* Empty State Banner if zero certificates */}
+      {/* Empty State if zero certificates */}
       {!loading && stats && stats.totalCertificates === 0 && (
         <div className="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center">
           <h3 className="text-base font-semibold text-navy-900">No Certificates Registered Yet</h3>
           <p className="text-sm text-slate-500 mt-1 max-w-lg mx-auto">
-            All numbers above reflect live PostgreSQL records. Upload a folder of PDF certificates
-            using Register Certificates to execute the Adaptive Merkle + PHDAG pipeline.
+            Select <strong>Register Certificates</strong> above to process your first certificate folder.
           </p>
         </div>
       )}
 
-      {/* Activity Tables */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-navy-900">Recent Processing Activity</h3>
-            <Link to="/history/processing" className="text-xs font-medium text-blue-600 hover:underline">
-              View all
-            </Link>
+      {/* Single Clean Tabbed Activity Card */}
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+          <div className="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => setActivityTab('processing')}
+              className={`px-3 py-1.5 rounded-md transition ${
+                activityTab === 'processing'
+                  ? 'bg-white text-navy-900 shadow-sm'
+                  : 'text-slate-600 hover:text-navy-900'
+              }`}
+            >
+              Recent Processing ({data?.recentJobs.length ?? 0})
+            </button>
+            <button
+              type="button"
+              onClick={() => setActivityTab('verification')}
+              className={`px-3 py-1.5 rounded-md transition ${
+                activityTab === 'verification'
+                  ? 'bg-white text-navy-900 shadow-sm'
+                  : 'text-slate-600 hover:text-navy-900'
+              }`}
+            >
+              Recent Verifications ({data?.recentVerifications.length ?? 0})
+            </button>
           </div>
-          {data && data.recentJobs.length > 0 ? (
+
+          <Link
+            to={activityTab === 'processing' ? '/history/processing' : '/history/verification'}
+            className="text-xs font-medium text-blue-600 hover:underline"
+          >
+            View full history &rarr;
+          </Link>
+        </div>
+
+        {activityTab === 'processing' ? (
+          data && data.recentJobs.length > 0 ? (
             <div className="divide-y divide-slate-100">
               {data.recentJobs.map((job) => (
                 <Link
@@ -207,39 +228,31 @@ export const DashboardPage: React.FC = () => {
               ))}
             </div>
           ) : (
-            <div className="p-6 text-center text-xs text-slate-500">No processing jobs recorded yet.</div>
-          )}
-        </div>
-
-        <div className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-navy-900">Recent Verification Activity</h3>
-            <Link to="/history/verification" className="text-xs font-medium text-blue-600 hover:underline">
-              View all
-            </Link>
-          </div>
-          {data && data.recentVerifications.length > 0 ? (
-            <div className="divide-y divide-slate-100">
-              {data.recentVerifications.map((log) => (
-                <div key={log.id} className="px-5 py-3.5 flex items-center justify-between">
-                  <div>
-                    <div className="text-sm font-medium text-navy-900">
-                      {log.certificate?.id || log.uploadedFilename || 'Uploaded PDF'}
-                    </div>
-                    <div className="text-xs text-slate-500">
-                      {log.verificationDuration} ms · {new Date(log.timestamp).toLocaleString()}
-                    </div>
+            <div className="p-8 text-center text-xs text-slate-500">
+              No processing jobs recorded yet.
+            </div>
+          )
+        ) : data && data.recentVerifications.length > 0 ? (
+          <div className="divide-y divide-slate-100">
+            {data.recentVerifications.map((log) => (
+              <div key={log.id} className="px-5 py-3.5 flex items-center justify-between">
+                <div>
+                  <div className="text-sm font-medium text-navy-900">
+                    {log.certificate?.id || log.uploadedFilename || 'Uploaded PDF'}
                   </div>
-                  <StatusBadge status={log.result} />
+                  <div className="text-xs text-slate-500">
+                    {log.verificationDuration} ms · {new Date(log.timestamp).toLocaleString()}
+                  </div>
                 </div>
-              ))}
-            </div>
-          ) : (
-            <div className="p-6 text-center text-xs text-slate-500">
-              No certificate verifications recorded yet.
-            </div>
-          )}
-        </div>
+                <StatusBadge status={log.result} />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="p-8 text-center text-xs text-slate-500">
+            No certificate verifications recorded yet.
+          </div>
+        )}
       </div>
     </div>
   );

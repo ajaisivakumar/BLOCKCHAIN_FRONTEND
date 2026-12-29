@@ -5,7 +5,6 @@ import {
   Controls,
   Edge,
   MarkerType,
-  MiniMap,
   Node,
   ReactFlow,
 } from '@xyflow/react';
@@ -328,16 +327,16 @@ export const MerkleTreeExplorerPage: React.FC = () => {
           Register at least one certificate batch to visualize its Merkle Tree.
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Interactive React Flow Canvas */}
-          <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-            <div className="px-4 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="space-y-6 w-full">
+          {/* 100% Width Interactive Merkle Tree Canvas */}
+          <div className="w-full bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex items-center gap-2 font-semibold text-navy-900">
                 <GitBranch className="w-4 h-4 text-blue-600" />
                 Batch #{treeData.batchNumber} · {treeData.certificates.length} Leaves · Depth{' '}
                 {treeData.merkleTreeData?.depth ?? 0}
               </div>
-              <div className="flex items-center gap-3 text-[11px]">
+              <div className="flex items-center gap-4 text-[11px]">
                 <span className="inline-flex items-center gap-1">
                   <span className="w-2.5 h-2.5 rounded-full bg-blue-600 inline-block" /> Proof Path
                 </span>
@@ -352,146 +351,154 @@ export const MerkleTreeExplorerPage: React.FC = () => {
                 </button>
               </div>
             </div>
-            <div className="h-[520px] w-full bg-slate-50">
+            <div className="h-[60vh] min-h-[460px] w-full bg-slate-50">
               <ReactFlow
                 nodes={flowNodes}
                 edges={flowEdges}
                 onNodeClick={handleToggleCollapse}
                 fitView
+                fitViewOptions={{ padding: 0.2 }}
               >
                 <Background />
                 <Controls />
-                <MiniMap />
               </ReactFlow>
             </div>
           </div>
 
-          {/* Proof Path Inspector & Real Verifier */}
-          <div className="lg:col-span-4 space-y-4">
-            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Select Certificate Leaf
-                </label>
-                <select
-                  value={selectedCertId}
-                  onChange={(e) => {
-                    setSelectedCertId(e.target.value);
-                    setVerifyOutput(null);
-                  }}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs"
-                >
-                  {treeData.certificates.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.originalFilename} ({c.id})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <div className="text-[11px] font-semibold text-slate-500 uppercase mb-1">
-                  Batch Merkle Root
-                </div>
-                <div className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 font-mono text-[11px]">
-                  <span className="truncate">{treeData.merkleRoot}</span>
-                  <button
-                    onClick={() => handleCopy(treeData.merkleRoot)}
-                    className="text-slate-500 hover:text-navy-900 shrink-0"
-                    title="Copy Merkle Root"
+          {/* Followed Below by Full-Width Proof Contents & Verification Inspector */}
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              <div className="lg:col-span-5 space-y-4">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Select Certificate Leaf
+                  </label>
+                  <select
+                    value={selectedCertId}
+                    onChange={(e) => {
+                      setSelectedCertId(e.target.value);
+                      setVerifyOutput(null);
+                    }}
+                    className="w-full px-3 py-2.5 border border-slate-300 rounded-lg text-xs"
                   >
-                    {copiedHash === treeData.merkleRoot ? (
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    ) : (
-                      <Copy className="w-3.5 h-3.5" />
-                    )}
-                  </button>
+                    {treeData.certificates.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.originalFilename} ({c.id})
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </div>
 
-              {selectedCert && (
-                <>
-                  <div>
-                    <div className="text-[11px] font-semibold text-slate-500 uppercase mb-1">
-                      Certificate Merkle Leaf (Double Keccak-256)
-                    </div>
-                    <div className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-2 font-mono text-[11px]">
-                      <span className="truncate">{selectedCert.merkleLeaf}</span>
-                      {selectedCert.merkleLeaf && (
-                        <button
-                          onClick={() => handleCopy(selectedCert.merkleLeaf!)}
-                          className="text-slate-500 hover:text-navy-900 shrink-0"
-                        >
-                          {copiedHash === selectedCert.merkleLeaf ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="text-[11px] font-semibold text-slate-500 uppercase mb-1">
-                      Merkle Proof Siblings ({selectedCert.merkleProof?.length ?? 0} hashes)
-                    </div>
-                    <div className="space-y-1.5 max-h-48 overflow-y-auto">
-                      {(selectedCert.merkleProof || []).map((sib, idx) => (
-                        <div
-                          key={`${sib}-${idx}`}
-                          className="flex items-center justify-between gap-2 bg-violet-50 border border-violet-200 rounded px-2.5 py-1.5 font-mono text-[11px] text-violet-900"
-                        >
-                          <span className="truncate">
-                            #{idx + 1}: {sib}
-                          </span>
-                          <button onClick={() => handleCopy(sib)} className="shrink-0">
-                            <Copy className="w-3 h-3" />
-                          </button>
-                        </div>
-                      ))}
-                      {(selectedCert.merkleProof?.length ?? 0) === 0 && (
-                        <div className="text-xs text-slate-500">
-                          Single-leaf tree (leaf hash equals Merkle root).
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={handleVerifyProof}
-                    disabled={verifying}
-                    className="w-full py-2.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold flex items-center justify-center gap-2"
-                  >
-                    <ShieldCheck className="w-4 h-4" />
-                    {verifying ? 'Verifying Proof...' : 'Verify Proof'}
-                  </button>
-
-                  {verifyOutput && (
-                    <div
-                      className={`p-3 rounded-xl border text-xs space-y-1 ${
-                        verifyOutput.valid
-                          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                          : 'bg-red-50 border-red-200 text-red-900'
-                      }`}
+                {selectedCert && (
+                  <>
+                    <button
+                      onClick={handleVerifyProof}
+                      disabled={verifying}
+                      className="w-full py-2.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-white text-xs font-semibold flex items-center justify-center gap-2"
                     >
-                      <div className="font-bold flex items-center gap-1.5">
-                        {verifyOutput.valid ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                        ) : (
-                          <XCircle className="w-4 h-4 text-red-600" />
-                        )}
-                        {verifyOutput.valid
-                          ? 'Merkle Proof Valid (Matches Root)'
-                          : 'Merkle Proof Invalid'}
+                      <ShieldCheck className="w-4 h-4" />
+                      {verifying ? 'Verifying Proof...' : 'Verify Proof'}
+                    </button>
+
+                    {verifyOutput && (
+                      <div
+                        className={`p-3.5 rounded-xl border text-xs space-y-1 ${
+                          verifyOutput.valid
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                            : 'bg-red-50 border-red-200 text-red-900'
+                        }`}
+                      >
+                        <div className="font-bold flex items-center gap-1.5">
+                          {verifyOutput.valid ? (
+                            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-red-600" />
+                          )}
+                          {verifyOutput.valid
+                            ? 'Merkle Proof Valid (Matches Root)'
+                            : 'Merkle Proof Invalid'}
+                        </div>
+                        <div className="font-mono text-[10px] break-all">
+                          Computed: {verifyOutput.computedRoot}
+                        </div>
                       </div>
-                      <div className="font-mono text-[10px] break-all">
-                        Computed: {verifyOutput.computedRoot}
+                    )}
+                  </>
+                )}
+              </div>
+
+              <div className="lg:col-span-7 space-y-4">
+                <div>
+                  <div className="text-[11px] font-semibold text-slate-500 uppercase mb-1">
+                    Batch Merkle Root
+                  </div>
+                  <div className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-[11px]">
+                    <span className="truncate">{treeData.merkleRoot}</span>
+                    <button
+                      onClick={() => handleCopy(treeData.merkleRoot)}
+                      className="text-slate-500 hover:text-navy-900 shrink-0"
+                      title="Copy Merkle Root"
+                    >
+                      {copiedHash === treeData.merkleRoot ? (
+                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      ) : (
+                        <Copy className="w-3.5 h-3.5" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {selectedCert && (
+                  <>
+                    <div>
+                      <div className="text-[11px] font-semibold text-slate-500 uppercase mb-1">
+                        Certificate Merkle Leaf (Double Keccak-256)
+                      </div>
+                      <div className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 font-mono text-[11px]">
+                        <span className="truncate">{selectedCert.merkleLeaf}</span>
+                        {selectedCert.merkleLeaf && (
+                          <button
+                            onClick={() => handleCopy(selectedCert.merkleLeaf!)}
+                            className="text-slate-500 hover:text-navy-900 shrink-0"
+                          >
+                            {copiedHash === selectedCert.merkleLeaf ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        )}
                       </div>
                     </div>
-                  )}
-                </>
-              )}
+
+                    <div>
+                      <div className="text-[11px] font-semibold text-slate-500 uppercase mb-1">
+                        Merkle Proof Siblings ({selectedCert.merkleProof?.length ?? 0} hashes)
+                      </div>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                        {(selectedCert.merkleProof || []).map((sib, idx) => (
+                          <div
+                            key={`${sib}-${idx}`}
+                            className="flex items-center justify-between gap-2 bg-violet-50 border border-violet-200 rounded-lg px-3 py-2 font-mono text-[11px] text-violet-900"
+                          >
+                            <span className="truncate">
+                              #{idx + 1}: {sib}
+                            </span>
+                            <button onClick={() => handleCopy(sib)} className="shrink-0">
+                              <Copy className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                        {(selectedCert.merkleProof?.length ?? 0) === 0 && (
+                          <div className="text-xs text-slate-500">
+                            Single-leaf tree (leaf hash equals Merkle root).
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
             </div>
           </div>
         </div>

@@ -4,7 +4,6 @@ import {
   Controls,
   Edge,
   MarkerType,
-  MiniMap,
   Node,
   ReactFlow,
 } from '@xyflow/react';
@@ -229,9 +228,9 @@ export const PhdagExplorerPage: React.FC = () => {
           No PHDAG nodes recorded yet. Register certificate batches to build the PHDAG graph.
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between text-xs">
+        <div className="space-y-6 w-full">
+          <div className="w-full bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between text-xs">
               <div className="flex items-center gap-2 font-semibold text-navy-900">
                 <Network className="w-4 h-4 text-violet-600" />
                 PHDAG Graph ({nodes.length} node(s))
@@ -242,7 +241,7 @@ export const PhdagExplorerPage: React.FC = () => {
                 <span className="text-red-700 font-medium">● Invalid</span>
               </div>
             </div>
-            <div className="h-[480px] bg-slate-50">
+            <div className="h-[55vh] min-h-[420px] w-full bg-slate-50">
               <ReactFlow
                 nodes={flowNodes}
                 edges={flowEdges}
@@ -251,15 +250,15 @@ export const PhdagExplorerPage: React.FC = () => {
                   if (found) setSelectedNode(found);
                 }}
                 fitView
+                fitViewOptions={{ padding: 0.25 }}
               >
                 <Background />
                 <Controls />
-                <MiniMap />
               </ReactFlow>
             </div>
           </div>
 
-          <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3 text-xs">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4 text-xs">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-navy-900">Selected PHDAG Node</h3>
               {selectedNode && (
